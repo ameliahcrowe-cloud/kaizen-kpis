@@ -337,7 +337,7 @@ function write(token, ops) {
   const a = auth_(token);
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
-    const t = loadTable_(); const c = ctx_(a, t); const out = [];
+    const t = loadTable_(); const c = ctx_(a, t); const out = [], stale = [];
     (ops || []).forEach(op => {
       const path = String(op.path || '');
       if (!/^[A-Za-z0-9_\-.~:@+]+(\/[A-Za-z0-9_\-.~:@+]+)*$/.test(path) || path.split('/').length % 2) throw new Error('BAD_PATH');
@@ -360,10 +360,15 @@ function write(token, ops) {
       else if (op.op === 'update') {
         if (!cur || cur.del) throw new Error('MISSING');
         out.push({ path, data: merge_(cur.data, op.data || {}) });
-      } else out.push({ path, data: op.data || {} });
+      } else {
+        // never let an older copy (e.g. a delayed offline save) overwrite a newer one
+        const nu = Date.parse((op.data || {}).updatedAt || '') || 0, cu = cur && !cur.del && cur.data ? (Date.parse(cur.data.updatedAt || '') || 0) : 0;
+        if ((seg[2] === 'hourly' || seg[2] === 'entries') && nu && cu && nu < cu) { stale.push({ p: path, d: cur.data }); return; }
+        out.push({ path, data: op.data || {} });
+      }
     });
     putDocs_(t, out);
-    return { ok: true, docs: out.map(d => d.del ? { p: d.path, del: 1 } : { p: d.path, d: d.data }) };
+    return { ok: true, docs: out.map(d => d.del ? { p: d.path, del: 1 } : { p: d.path, d: d.data }).concat(stale) };
   } finally { lock.releaseLock(); }
 }
 
