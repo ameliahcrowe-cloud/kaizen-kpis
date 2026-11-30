@@ -425,7 +425,7 @@ textarea{font-family:inherit;font-size:inherit}
   async function doWrite(ops){
     const backup={};ops.forEach(o=>backup[o.path]=store[o.path]);
     ops.forEach(o=>{if(o.op==='delete')delete store[o.path];else if(o.op==='update'){if(!store[o.path])throw{code:'invalid_argument',message:'Document does not exist'};store[o.path]=merge(store[o.path],o.data)}else store[o.path]=JSON.parse(JSON.stringify(o.data))});
-    notify();
+    notify();cacheSoon();
     if(outbox.length){queue(ops);return}
     try{const r=await call('write',session.token,ops);applyDocs(r.docs);notify()}
     catch(e){if(isNet(e)){queue(ops);return}Object.keys(backup).forEach(p=>{if(backup[p]===undefined)delete store[p];else store[p]=backup[p]});notify();

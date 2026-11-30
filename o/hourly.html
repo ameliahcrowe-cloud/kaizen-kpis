@@ -214,7 +214,7 @@ table.grid .hitc{font-weight:800}
   async function doWrite(ops){
     const backup={};ops.forEach(o=>backup[o.path]=store[o.path]);
     ops.forEach(o=>{if(o.op==='delete')delete store[o.path];else if(o.op==='update'){if(!store[o.path])throw{code:'invalid_argument',message:'Document does not exist'};store[o.path]=merge(store[o.path],o.data)}else store[o.path]=JSON.parse(JSON.stringify(o.data))});
-    notify();
+    notify();cacheSoon();
     if(outbox.length){queue(ops);return}
     try{const r=await call('write',session.token,ops);applyDocs(r.docs);notify()}
     catch(e){if(isNet(e)){queue(ops);return}Object.keys(backup).forEach(p=>{if(backup[p]===undefined)delete store[p];else store[p]=backup[p]});notify();
@@ -238,7 +238,7 @@ table.grid .hitc{font-weight:800}
     can:async()=>{await ready;return session.role==='owner'},me:async()=>{await ready;return{id:session.uid,name:session.name,isOwner:session.role==='owner',canEdit:session.role!=='rep',email:null,avatarUrl:'',color:'#424965'}},
     profiles:async ids=>{const o={};(Array.isArray(ids)?ids:[ids]).forEach(i=>o[i]={id:i,name:'',avatarUrl:'',color:'#424965',email:null,isMe:i===(session&&session.uid),guest:false});return o},name:async()=>session.name};
   window.claude={use:async n=>{await ready;return n==='db'?db:n==='user'?user:null}};
-  window.kzSync=async()=>{await ready;if(syncing){await new Promise(r=>setTimeout(r,1500))}await sync(false)};
+  window.kzSync=async()=>{await ready;for(let i=0;i<40&&syncing;i++)await new Promise(r=>setTimeout(r,250));await sync(false)};
   window.kaizenAdmin={list:()=>call('adminAccess',session.token,'list'),act:(a,uid,v)=>call('adminAccess',session.token,a,uid,v)};
   const FD='https://ameliahcrowe-cloud.github.io';function fdPost(m){try{window.top.postMessage(m,FD)}catch(e){}}
   function logoutLocal(){try{localStorage.removeItem(CK())}catch(_){}ls.del(TOK);fdPost({kz:'clear'});location.reload()}
@@ -319,7 +319,7 @@ function tap(){if(S.doc)S.doc.lastTap=Date.now();markDirty()}
 let saveT=null;function lsKey(){return 'kaizen_hourly_'+(S.me&&S.me.id)+'_'+S.date}
 function backup(){try{localStorage.setItem(lsKey(),JSON.stringify({at:Date.now(),doc:S.doc}))}catch(_){}}
 function markDirty(){if(S.doc)backup();clearTimeout(saveT);saveT=setTimeout(()=>{if(S.dirty)save(true)},2500);if(S.doc&&Object.values(S.doc.slots).some(x=>F.some(f=>num(x[f.k]))))ensureStart();S.dirty=true;renderBar()}
-async function load(){S.doc=null;render();try{const d=await db.doc(`reps/${S.me.id}/hourly/${S.date}`).get();S.doc=d.exists?Object.assign(blankDoc(),JSON.parse(JSON.stringify(d.data()))):blankDoc();
+async function load(){S.doc=null;render();try{await Promise.race([window.kzSync(),new Promise(r=>setTimeout(r,5000))])}catch(_){}try{const d=await db.doc(`reps/${S.me.id}/hourly/${S.date}`).get();S.doc=d.exists?Object.assign(blankDoc(),JSON.parse(JSON.stringify(d.data()))):blankDoc();
     if(!d.exists){try{const prev=await db.doc(`reps/${S.me.id}/hourly/${addDays(S.date,-1)}`).get();if(prev.exists){const p=prev.data();S.doc.site=p.site||'';S.doc.targets=JSON.parse(JSON.stringify(p.targets||{}))}}catch(_){}}}
   catch(e){S.doc=blankDoc()}
   try{const b=JSON.parse(localStorage.getItem(lsKey())||'null');const srv=Date.parse(S.doc.updatedAt||0)||0;if(b&&b.doc&&b.at>srv+1000){S.doc=Object.assign(blankDoc(),b.doc);setTimeout(()=>{S.dirty=true;save(true)},500)}}catch(_){}
