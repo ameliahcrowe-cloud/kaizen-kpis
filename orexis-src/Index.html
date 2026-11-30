@@ -524,7 +524,7 @@ const PB_WEEK=[['retail','Retail',1],['stops','Stops'],['buyers','Buyers'],['ups
 const LEADER_TABS=[['log','Today'],['week','Weekly'],['goals','Goals'],['reflect','Reflection'],['totals','Totals'],['promo','Progress'],['bonus','Bonus'],['teamweek','Team totals'],['tprog','Team progress'],['board','Leaderboard'],['line','The Line'],['sas','Sales Associates'],['team','Team members'],['topics','Topics'],['coaching','Coaching'],['pbs','PBs'],['pbboard','PB Board']];
 const TAB_GROUPS=[['me','👤 Personal',['log','week','goals','reflect','totals','promo','bonus']],['team','👥 Team',['teamweek','tprog','sas','team']],['develop','🌱 Development',['topics','coaching','pbs','pbboard']]];
 const REP_TABS=[['log','Today'],['week','My week'],['totals','My totals'],['goals','My goals'],['coaching','Coaching'],['reflect','Reflect'],['promo','Progress'],['bonus','My bonus'],['pbs','PBs'],['myteam','My team']];
-const EXEC_URL='https://script.google.com/macros/s/AKfycbysdcYkFm9h77HCdBzClsJZKArAVZJHSd4n6GU-clFZ7F912IRouvqPp3wtQNBylwvopA/exec';
+const EXEC_URL='https://script.google.com/macros/s/AKfycbyriI5naP0q1cUQ3PR4q_YwNZLBZ2ybO7jzGIp7QTX1kN9wu5tTasokUHN07eGdRttvfw/exec';
 if(window.KOVA){for(const T of [REP_TABS,LEADER_TABS]){T.unshift(['live','Live']);T.push(['mypb','My PBs'])}}
 function kovaEmbeds(){if(!window.KOVA)return;let box=document.getElementById('kovaEmbeds');if(!box){box=document.createElement('div');box.id='kovaEmbeds';document.getElementById('view').after(box)}
   const want=S.tab==='live'?'hourly':S.tab==='mypb'?'pb':null;
