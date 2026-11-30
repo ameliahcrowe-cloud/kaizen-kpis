@@ -767,7 +767,7 @@ async function pullHourlyOne(uid,date){let d;try{const r=await S.db.doc(`reps/${
   const t={};H_SYNC.forEach(k=>t[k]=0);let n=0;for(const k in d.slots){const x=d.slots[k]||{};if(H_SYNC.some(f=>num(x[f])))n++;H_SYNC.forEach(f=>t[f]+=num(x[f]))}
   const prev=rawEntry(uid,date)||{};const body={...prev,...t,date,week:weekStart(date),month:monthKey(date),campaign:prev.campaign||campFor(uid,date,null,prev),hours:num(prev.hours)>0?num(prev.hours):(num(d.targets&&d.targets.shiftHours)||8),fromHourly:true,updatedAt:new Date().toISOString()};
   const ok=await write(()=>S.db.doc(`reps/${uid}/entries/${date}`).set(body));if(!ok)return 'fail';
-  delete S.drafts[draftKey(uid,date)];refreshPB(uid,true);pushBoard(uid,body.week);try{await S.db.doc(`reps/${uid}/hourly/${date}`).set({...d,syncedAt:body.updatedAt})}catch(_){}return 'ok'}
+  delete S.drafts[draftKey(uid,date)];refreshPB(uid,true);pushBoard(uid,body.week);try{await S.db.doc(`reps/${uid}/hourly/${date}`).update({syncedAt:body.updatedAt})}catch(_){}return 'ok'}
 async function syncFromHourly(){if(S.hSyncBusy)return;S.hSyncBusy=true;render();
   const ids=leader()?repList(true).map(r=>r.id):[S.uid];let ok=0,none=0;
   for(const u of ids){const r=await pullHourlyOne(u,S.date);if(r==='ok')ok++;else if(r==='none')none++}
