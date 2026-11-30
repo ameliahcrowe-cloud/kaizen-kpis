@@ -202,14 +202,14 @@ table.grid .hitc{font-weight:800}
   function badge(){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:80;background:#8a6100;color:#fff;font:600 13px/1.2 system-ui,sans-serif;padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer';
       b.onclick=()=>flush();document.body.append(b)}
-    const n=outbox.length;b.hidden=!n;b.textContent=n?('No signal \u2014 '+n+' change'+(n>1?'s':'')+' saved on this phone, will send automatically'):''}
+    const n=outbox.length;b.hidden=!n;b.textContent=n?('Not sent yet \u2014 '+n+' change'+(n>1?'s':'')+' saved on this phone. Tap to retry'+(window.kzLastErr?' ('+window.kzLastErr+')':'')):''}
   async function flush(){if(flushing||!session||!outbox.length)return;flushing=true;
-    try{while(outbox.length){const ops=outbox[0];
+    try{while(outbox.length){const ops=outbox[0];window.kzLastErr='';
         try{const r=await call('write',session.token,ops);outbox.shift();saveOutbox();applyDocs(r.docs)}
-        catch(e){if(isNet(e))break;outbox.shift();saveOutbox();const m=String(e&&e.message||e).replace(/^Error: /,'');
+        catch(e){if(isNet(e)){window.kzLastErr=String(e&&e.message||e).slice(0,90);break}outbox.shift();saveOutbox();const m=String(e&&e.message||e).replace(/^Error: /,'');
           try{const t=document.getElementById('toast');if(t){t.textContent='A change made offline couldn\u2019t be saved: '+m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}}catch(_){}}}
       reapply();notify()}
-    finally{flushing=false;if(outbox.length)setTimeout(flush,30000)}}
+    finally{flushing=false;badge();if(outbox.length)setTimeout(flush,30000)}}
   window.addEventListener('online',()=>setTimeout(flush,1500));
   async function doWrite(ops){
     const backup={};ops.forEach(o=>backup[o.path]=store[o.path]);
