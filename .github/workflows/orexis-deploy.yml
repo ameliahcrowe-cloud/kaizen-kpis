@@ -44,7 +44,7 @@ jobs:
         run: |
           cd work
           (clasp update-deployment "$DEPLOYMENT_ID" --description "auto $(date -u +%F' '%H:%M)" || clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "auto $(date -u +%F' '%H:%M)") 2>&1 | tee -a ../deploy.log; test ${PIPESTATUS[0]} -eq 0
-          (clasp list-deployments; clasp update-deployment AKfycbysdcYkFm9h77HCdBzClsJZKArAVZJHSd4n6GU-clFZ7F912IRouvqPp3wtQNBylwvopA --description "old link $(date -u +%F)") 2>&1 | tee -a ../deploy.log || true
+          (timeout 60 clasp logs --simplified | tail -60) 2>&1 | tee -a ../deploy.log || true
       - name: Save log
         if: always()
         run: |
