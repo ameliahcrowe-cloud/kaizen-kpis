@@ -408,15 +408,19 @@ textarea{font-family:inherit;font-size:inherit}
   function loadOutbox(){try{outbox=JSON.parse(ls.get(OBK())||'[]')||[]}catch(_){outbox=[]}badge()}
   function saveOutbox(){ls.set(OBK(),JSON.stringify(outbox));badge()}
   function isNet(e){const m=String(e&&e.message||e);return /Failed to fetch|Load failed|NetworkError|network|Unexpected token|JSON|timed? ?out|Lock|abort/i.test(m)}
-  function queue(ops){outbox.push(ops);saveOutbox();setTimeout(flush,4000)}
+  function queue(ops){loadOutbox();outbox.push(ops);saveOutbox();setTimeout(flush,4000)}
+  /* squash the queue: a later full save of a doc replaces earlier saves/updates of it, so only the newest copy is sent, in one request */
+  function compact(){loadOutbox();if(!outbox.length)return;const all=[].concat(...outbox);const keep=[];const seen={};
+    for(let i=all.length-1;i>=0;i--){const o=all[i];const st=seen[o.path];if(st==='full')continue;if(o.op==='set'||o.op==='delete')seen[o.path]='full';keep.unshift(o)}
+    outbox=[];for(let i=0;i<keep.length;i+=25)outbox.push(keep.slice(i,i+25));saveOutbox()}
   function reapply(){outbox.forEach(ops=>ops.forEach(o=>{if(o.op==='delete')delete store[o.path];else if(o.op==='update')store[o.path]=merge(store[o.path]||{},o.data);else store[o.path]=JSON.parse(JSON.stringify(o.data))}))}
   function badge(){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:80;background:#8a6100;color:#fff;font:600 13px/1.2 system-ui,sans-serif;padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer';
       b.onclick=()=>flush();document.body.append(b)}
     const n=outbox.length;b.hidden=!n;b.textContent=n?('Not sent yet \u2014 '+n+' change'+(n>1?'s':'')+' saved on this phone. Tap to retry'+(window.kzLastErr?' ('+window.kzLastErr+')':'')):''}
-  async function flush(){if(flushing||!session||!outbox.length)return;flushing=true;
-    try{while(outbox.length){const ops=outbox[0];window.kzLastErr='';
-        try{const r=await call('write',session.token,ops);outbox.shift();saveOutbox();applyDocs(r.docs)}
+  async function flush(){if(flushing||!session)return;flushing=true;
+    try{compact();while(outbox.length){const ops=outbox[0];window.kzLastErr='';
+        try{const r=await call('write',session.token,ops);loadOutbox();if(JSON.stringify(outbox[0])===JSON.stringify(ops))outbox.shift();saveOutbox();applyDocs(r.docs)}
         catch(e){if(isNet(e)){window.kzLastErr=String(e&&e.message||e).slice(0,90);break}outbox.shift();saveOutbox();const m=String(e&&e.message||e).replace(/^Error: /,'');
           try{const t=document.getElementById('toast');if(t){t.textContent='A change made offline couldn\u2019t be saved: '+m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}}catch(_){}}}
       reapply();notify()}
