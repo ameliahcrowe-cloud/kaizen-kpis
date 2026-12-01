@@ -1,0 +1,20 @@
+└─ appsscript.json
+└─ Code.js
+└─ Hourly.html
+└─ Index.html
+Pulled 4 files.
+total 636
+drwxr-xr-x  2 runner runner   4096 Dec  1 00:24 .
+drwxr-xr-x 18 runner runner   4096 Dec  1 00:24 ..
+-rw-r--r--  1 runner runner     87 Dec  1 00:24 .clasp.json
+-rw-r--r--  1 runner runner 103288 Dec  1 00:24 Code.js
+-rw-r--r--  1 runner runner 118555 Dec  1 00:24 Hourly.html
+-rw-r--r--  1 runner runner 405714 Dec  1 00:24 Index.html
+-rw-r--r--  1 runner runner    208 Dec  1 00:24 appsscript.json
+Pushed 4 files at 12:24:40 AM.
+└─ appsscript.json
+└─ Code.js
+└─ Hourly.html
+└─ Index.html
+Redeployed AKfycbyriI5naP0q1cUQ3PR4q_YwNZLBZ2ybO7jzGIp7QTX1kN9wu5tTasokUHN07eGdRttvfw @128
+GCP project ID is not set, unable to continue.
