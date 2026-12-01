@@ -401,8 +401,8 @@ textarea{font-family:inherit;font-size:inherit}
       notify()}
     catch(e){if(String(e&&e.message||e).includes('AUTH')){logoutLocal();return}}
     finally{syncing=false;if(pending){pending=false;setTimeout(()=>sync(false),200)}}}
-  let timer=null;function startPolling(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')sync(false)},40000);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});setInterval(()=>sync(true),10*60000)}
+  let timer=null;function startPolling(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')sync(false)},60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});setInterval(()=>{if(document.visibilityState==='visible')sync(false)},0x7fffffff)}
   /* ---- offline outbox: writes made with no signal are kept on the phone and sent when it's back ---- */
   const OBK=()=>'kaizen_outbox_'+(session&&session.uid||'');let outbox=[];let flushing=false;
   function loadOutbox(){try{outbox=JSON.parse(ls.get(OBK())||'[]')||[]}catch(_){outbox=[]}badge()}

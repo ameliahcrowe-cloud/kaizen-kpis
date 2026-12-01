@@ -1,4 +1,4 @@
-/* logs probe */ /**
+/**
  * Kaizen KPIs — Google Apps Script web app.
  * Paste this into Code.gs (Extensions → Apps Script in the Kaizen KPIs Google Sheet).
  * All data lives in this spreadsheet. People log in with their name and a PIN.

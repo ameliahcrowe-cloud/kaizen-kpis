@@ -190,8 +190,8 @@ table.grid .hitc{font-weight:800}
       notify()}
     catch(e){if(String(e&&e.message||e).includes('AUTH')){logoutLocal();return}}
     finally{syncing=false;if(pending){pending=false;setTimeout(()=>sync(false),200)}}}
-  let timer=null;function startPolling(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')sync(false)},40000);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});setInterval(()=>sync(true),10*60000)}
+  let timer=null;function startPolling(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')sync(false)},60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});setInterval(()=>{if(document.visibilityState==='visible')sync(false)},0x7fffffff)}
   /* ---- offline outbox: writes made with no signal are kept on the phone and sent when it's back ---- */
   const OBK=()=>'kaizen_outbox_'+(session&&session.uid||'');let outbox=[];let flushing=false;
   function loadOutbox(){try{outbox=JSON.parse(ls.get(OBK())||'[]')||[]}catch(_){outbox=[]}badge()}
@@ -587,7 +587,7 @@ function renderBar(){const b=$('#savebar');if(S.view==='team'||!S.doc){b.hidden=
 /* ---------- leader live view ---------- */
 async function loadTeam(quiet){if(!quiet){S.team=null;render()}try{await window.kzSync()}catch(_){}const ids=Object.keys(S.reps);const out={};
   await Promise.all(ids.map(async id=>{try{const d=await db.doc(`reps/${id}/hourly/${S.date}`).get();out[id]=d.exists?d.data():null}catch(_){out[id]=null}}));S.team=out;S.teamAt=new Date();if(S.view==='team')render()}
-setInterval(()=>{if(S.view==='team'&&document.visibilityState==='visible')loadTeam(true)},15000);
+setInterval(()=>{if(S.view==='team'&&document.visibilityState==='visible')loadTeam(true)},60000);
 function renderTeam(a){if(!S.team){a.append(h('div',{class:'empty',text:'Loading the team…'}));return}
   const ids=Object.keys(S.reps).filter(id=>S.reps[id].active!==false).sort((x,y)=>(!!S.reps[x].test-!!S.reps[y].test)||String(S.reps[x].name).localeCompare(String(S.reps[y].name)));
   const early=ids.some(id=>{const d=S.team[id];return d&&d.slots&&d.slots['0']&&F.some(f=>num(d.slots['0'][f.k]))});const HS=(early?[0]:[]).concat(Array.from({length:HOURS},(_,k)=>k+1));const tb=h('tbody');const col={};S.colHas={};HS.forEach(i=>col[i]=0);
