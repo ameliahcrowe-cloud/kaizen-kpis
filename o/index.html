@@ -1063,10 +1063,6 @@ function renderWeek0(v){
     if(!rows.length)tb.append(h('tr',null,h('td',{colspan:16,class:'hint',text:'Nothing logged this week yet.'})));
     v.append(h('div',{class:'bar'},h('h3',{text:'Leaderboard'}),h('span',{class:'hint',text:'Ranked by retail. Only you can see this.'})));
     v.append(h('div',{class:'panel scroll'},h('table',null,h('thead',null,h('tr',null,h('th',{text:'Name'}),HMETRICS.map(m=>h('th',{text:m.l})),['Conv %','Upsell %','Medal %','$ AV','Week RPH','RPH zone','Goals hit','Perf. fee'].map(x=>h('th',{text:x})))),tb)));
-  }else{
-    const myT=S.me&&S.me.team;const tm=blank();let n=0;Object.values(S.board).forEach(b=>{if(!myT||b.team!==myT)return;const w=(b.weeks||{})[S.week];if(w){BOARD_FIELDS.forEach(f=>tm[f]+=num(w[f]));n++}});
-    v.append(h('div',{class:'bar'},h('h3',{text:myT?teamName(myT)+' this week':'Team this week'}),h('span',{class:'hint',text:myT?`${n} ${n===1?'person has':'people have'} logged`:'Pick your team on the My team tab to see team totals.'})));
-    if(myT)v.append(tilesFor(tm,null));
   }
   v.append(legend());if(leader()){const rp=rosterPanel();if(rp)v.append(rp)}}
 function chart(days,m){
