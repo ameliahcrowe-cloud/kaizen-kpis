@@ -73,10 +73,15 @@ function syncHourly(dateArg) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
     const t = loadTable_(); const out = []; const nowIso = new Date().toISOString();
+    const todayD = date; const weekAgo = Utilities.formatDate(new Date(Date.now() - 7 * 864e5), 'Australia/Melbourne', 'yyyy-MM-dd');
     Object.keys(t.map).forEach(path => {
       const seg = path.split('/');
-      if (seg.length !== 4 || seg[0] !== 'reps' || seg[2] !== 'hourly' || seg[3] !== date) return;
+      if (seg.length !== 4 || seg[0] !== 'reps' || seg[2] !== 'hourly') return;
       const doc = t.map[path]; if (doc.del || !doc.data || !doc.data.slots) return;
+      // also catch up recent days edited after their last sync (e.g. a fix made the next morning)
+      const edited = seg[3] < todayD && seg[3] >= weekAgo && (Date.parse(doc.data.updatedAt || '') || 0) > (Date.parse(doc.data.syncedAt || '') || 0);
+      if (seg[3] !== todayD && !edited) return;
+      const date = seg[3];
       const tot = {}; H_FIELDS.forEach(k => tot[k] = 0); let n = 0;
       Object.keys(doc.data.slots).forEach(k => { const x = doc.data.slots[k] || {}; if (H_FIELDS.some(f => Number(x[f]) || 0)) n++; H_FIELDS.forEach(f => tot[f] += Number(x[f]) || 0); });
       const ep = 'reps/' + seg[1] + '/entries/' + date; const cur = t.map[ep] && !t.map[ep].del ? (t.map[ep].data || {}) : {};
