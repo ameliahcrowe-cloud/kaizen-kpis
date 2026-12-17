@@ -482,7 +482,7 @@ function weekCard(){if(S.date!==today()||new Date().getDay()!==5||!S.past)return
   const c={};all.forEach(x=>{const k=x.toLowerCase();c[k]=c[k]||{t:x,n:0};c[k].n++});const L=Object.values(c).sort((a,b)=>b.n-a.n);
   return h('div',{class:'hint',style:'margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)'},h('b',{style:'color:var(--ink)'},'This week you’ve worked on: '),L.slice(0,4).map(x=>x.t+(x.n>1?' ×'+x.n:'')).join(' · '),'. What keeps coming up?')}
 function reflStreak(){const P=S.past;if(!P)return 0;const D=S.doc;let n=0;const today_=!!(linesOf(D.improve).length||linesOf(D.wins).length);if(today_)n++;for(const r of P.refl){if(r)n++;else break}return n}
-function goldBanner(){try{if(S.view!=='mine'||S.date!==today()||!S.me)return null;const dt=new Date(S.date+'T12:00:00');if(dt.getDay()!==4||new Date().getHours()>=13)return null;
+function goldBanner(){return null;try{if(S.view!=='mine'||S.date!==today()||!S.me)return null;const dt=new Date(S.date+'T12:00:00');if(dt.getDay()!==4||new Date().getHours()>=13)return null;
   const k='goldseen|'+S.me.id+'|'+S.date;try{if(localStorage.getItem(k))return null}catch(_){}
   if(!S.gold||S.gold.d!==S.date){S.gold={d:S.date,v:null};const mon=new Date(dt);mon.setDate(dt.getDate()-3);const ds=[0,1,2].map(i=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return x.toISOString().slice(0,10)});
     Promise.all(ds.map(d=>db.doc('reps/'+S.me.id+'/entries/'+d).get().then(sn=>sn.exists?sn.data():null).catch(()=>null))).then(r=>{let R=0,H=0;r.forEach(e=>{if(e){R+=num(e.retail);H+=num(e.hours)}});S.gold.v={R,H};render()})}
