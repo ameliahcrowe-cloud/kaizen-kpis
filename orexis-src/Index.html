@@ -577,7 +577,7 @@ function sumInto(acc,e){for(const f of LOGFIELDS)acc[f.k]=(acc[f.k]||0)+num(e[f.
 function leadRole(){return S.isOwner||S.isAdmin}
 function leader(){return leadRole()&&!S.viewMe}
 function repList(activeOnly){let l=repListAll(activeOnly);const f=S.teamFilter;
-  if(leader()&&isAdminUser()&&!S.admin){const mine={[S.uid]:1};downOf(S.uid).forEach(r=>mine[r.id]=1);return l.filter(r=>mine[r.id])}
+  if(leader()&&isAdminUser()&&!S.admin){/* my team = people who report to me by name (and their people); 'Orexis Innovations' (no leader) belongs to Ben, not me */const mine={[S.uid]:1};let grew=true;const all=repListAll(false,true);while(grew){grew=false;all.forEach(r=>{if(!mine[r.id]&&r.team&&mine[r.team]){mine[r.id]=1;grew=true}})}return l.filter(r=>mine[r.id])}
   if(leader()&&f&&f!=='all')l=l.filter(r=>f==='none'?!r.team:(r.team===f||(f===S.uid&&r.id===S.uid)));return l}
 function repListAll(activeOnly,incTest){return Object.entries(S.reps).map(([id,r])=>({id,...r}))
   .filter(r=>(!activeOnly||r.active!==false)).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name)))}
