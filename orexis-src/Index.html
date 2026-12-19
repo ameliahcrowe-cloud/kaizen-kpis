@@ -2094,7 +2094,8 @@ function salesProgress(uid,p){if(!p.sales)return null;const s=p.sales;const m=(p
     line:`${s.kind==='teamb2b'?'Team this':'This'} week: ${money(cur)} of ${money(s.amt)} · last week ${money(last)}${lastHit?' ✓':''}`+(ever?' · back-to-back achieved':lastHit?' · hit it again this week to complete':'')+(ever?'':wtogo),
     short:ever?'✓ achieved':`${money(cur)} of ${money(s.amt)} this week`+wtogo}}
 function ownerId(){return S.isOwner?S.uid:'u_owner'}
-function parentOf(r){if(!r.team)return r.id===ownerId()?null:ownerId();if(r.team===r.id)return null;return r.team}
+const DEFAULT_LEADER='u_b175f2019f9f40cc80c9';/* Ben: anyone without a named leader reports to him */
+function parentOf(r){if(!r.team)return r.id===DEFAULT_LEADER?null:(S.reps[DEFAULT_LEADER]?DEFAULT_LEADER:(r.id===ownerId()?null:ownerId()));if(r.team===r.id)return null;return r.team}
 function kidsOf(uid,incTest){return repListAll(false,true).filter(r=>r.id!==uid&&(incTest||!r.test)&&r.active!==false&&parentOf(r)===uid)}
 function downOf(uid,seen){seen=seen||{[uid]:1};let out=[];kidsOf(uid).forEach(r=>{if(seen[r.id])return;seen[r.id]=1;out.push(r);out=out.concat(downOf(r.id,seen))});return out}
 const STAGE_COL={sa:['#ece7e8','#2a1a1f'],sc:['#f6dfb0','#3d2a06'],sl:['#f4c2bf','#4a1418'],tl:['#e58a86','#3a0c10'],tm:['#b83c3c','#fff'],ad:['#424965','#fff'],dir:['#40101b','#fff'],md:['#d4a24c','#2a1a05']};
